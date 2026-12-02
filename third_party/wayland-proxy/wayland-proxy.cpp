@@ -819,8 +819,19 @@ bool WaylandProxy::PollConnections() {
   // Create a new connection if there's a new client waiting
   if (addNewConnection && (loadedPollfd->revents & POLLIN)) {
     Info("new child connection\n");
+#ifdef __redox__
+    int applicationSocket = accept(loadedPollfd->fd, nullptr, nullptr);
+    if (applicationSocket != -1) {
+      fcntl(applicationSocket, F_SETFD, FD_CLOEXEC);
+      int flags = fcntl(applicationSocket, F_GETFL, 0);
+      if (flags != -1) {
+        fcntl(applicationSocket, F_SETFL, flags | O_NONBLOCK);
+      }
+    }
+#else
     int applicationSocket = accept4(loadedPollfd->fd, nullptr, nullptr,
                                     SOCK_NONBLOCK | SOCK_CLOEXEC);
+#endif
     if (applicationSocket == -1) {
       switch (errno) {
         case EAGAIN:
@@ -946,11 +957,13 @@ bool WaylandProxy::RunThread() {
     return false;
   }
 
+#ifndef __redox__
   sched_param param;
   if (pthread_attr_getschedparam(&attr, &param) == 0) {
     param.sched_priority = sched_get_priority_min(SCHED_FIFO);
     pthread_attr_setschedparam(&attr, &param);
   }
+#endif
 
   SetWaylandProxyDisplay();
 

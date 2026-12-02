@@ -24,25 +24,25 @@ XPIDL_SOURCES += [
 XPIDL_MODULE = "toolkitremote"
 
 if CONFIG["MOZ_WIDGET_TOOLKIT"] == "gtk":
-    SOURCES += [
-        "nsUnixRemoteServer.cpp",
-        "RemoteUtils.cpp",
-    ]
     if CONFIG["MOZ_ENABLE_DBUS"]:
         SOURCES += [
             "nsDBusRemoteClient.cpp",
             "nsDBusRemoteServer.cpp",
+            "nsUnixRemoteServer.cpp",
+            "RemoteUtils.cpp",
         ]
         EXPORTS += [
             "nsUnixRemoteServer.h",
             "RemoteUtils.h",
         ]
         CXXFLAGS += CONFIG["MOZ_DBUS_CFLAGS"]
-    else:
+    elif CONFIG["MOZ_X11"]:
         SOURCES += [
             "nsGTKRemoteServer.cpp",
+            "nsUnixRemoteServer.cpp",
             "nsXRemoteClient.cpp",
             "nsXRemoteServer.cpp",
+            "RemoteUtils.cpp",
         ]
     CXXFLAGS += CONFIG["MOZ_GTK3_CFLAGS"]
 
